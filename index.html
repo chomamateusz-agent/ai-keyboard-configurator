@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AI Keyboard — Konfigurator</title>
+<style>
+:root{color-scheme:dark;--base:#0b0d12;--panel:#131720;--raised:#1b212e;--line:#ffffff1a;--text:#f4f6fb;--sub:#acb5c4;--accent:#ff9761;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--base);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre{margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#171c27,transparent 65%) no-repeat;background-size:100% 680px}
+[hidden]{display:none!important}
+button,select,input,a{font:inherit;color:inherit;accent-color:var(--accent);-webkit-tap-highlight-color:transparent}
+button,a,select,input:not([disabled]){cursor:pointer}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;background:none;border:0;padding:0;line-height:1.35;transition:background .16s,color .16s,opacity .16s,transform .16s}
+button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
+:focus-visible{outline:2px solid #ffc192;outline-offset:4px}
+svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:19px;height:19px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+main{max-width:1120px;padding:0 40px 42px;margin:auto}
+header,.row,.tools,.section-head,.bar,.port,.brand,.os,.lang,.view-switch,.controls,.status,.group{display:flex;align-items:center}
+header,.row,.section-head,.bar,.tools{justify-content:space-between;gap:16px}
+header{padding:29px 0 26px}
+.brand{gap:12px;font-size:21px;font-weight:660;letter-spacing:-.8px}
+.brand svg{width:42px;height:27px}
+.controls{gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.os,.lang,.view-switch,.segments{background:#080b10b3;border:1px solid var(--line);border-radius:24px;padding:4px;gap:2px}
+.os button,.lang button,.view-switch button,.segments button{font-size:13px;font-weight:550;min-height:31px;color:var(--sub);padding:4px 15px;border-radius:20px}
+.lang button{padding:4px 11px}
+.view-switch button{padding:4px 13px}
+.os [aria-pressed=true],.lang [aria-pressed=true],.view-switch [aria-pressed=true],.segments [aria-pressed=true]{background:#2b3240;color:white;box-shadow:inset 0 1px #ffffff20,0 1px 3px #0006}
+.view-switch [data-view=diag][aria-pressed=true]{background:#3a2820;color:#ffc4a3;box-shadow:inset 0 1px #ff976140,0 1px 3px #0006}
+button:not(:disabled):hover,.link:hover{color:white}
+.btn,select{min-height:44px;background:var(--raised);border:1px solid #ffffff20;border-radius:11px;padding:11px 16px;font-weight:550;font-size:14px;box-shadow:inset 0 1px #ffffff09}
+.btn:not(:disabled):hover,select:hover{background:#272e3c}
+.btn:not(:disabled):active{transform:translateY(1px)}
+.btn.primary{background:#f4f6fa;color:#101319;border-color:#fff;box-shadow:0 2px 0 #9da2ae,inset 0 1px white;font-weight:660}
+.btn.primary:not(:disabled):hover{background:white;color:#101319;transform:translateY(-1px)}
+.btn.primary:active:not(:disabled){transform:translateY(1px)}
+.btn.big{min-height:53px;padding:14px 26px;font-size:16px;gap:12px;flex-shrink:0}
+.link,summary{font-size:14px;color:#c5ccda;font-weight:500;min-height:40px}
+.link .icon{color:#939eb2}
+.link:hover .icon{color:var(--accent)}
+h1,h2,h3{line-height:1.18;font-weight:620;letter-spacing:-.04em;text-wrap:balance}
+h1:focus{outline:none}
+h1{font-size:clamp(27px,3vw,38px)}h2{font-size:20px}h3{font-size:17px;letter-spacing:-.02em}
+p{color:var(--sub);text-wrap:pretty}
+code,kbd,output,.model,.status,.num,.step,.chip{font-family:var(--mono);font-size:12px;font-weight:500}
+code,kbd,.chip{border:1px solid #ffffff21;background:#ffffff09;color:#e3e7ed;border-radius:6px;padding:3px 6px}
+.notice{display:flex;align-items:flex-start;gap:12px;font-size:14px;padding:14px 16px;border:1px solid #ffd1aa30;background:#2c2420;border-radius:12px;color:#f6d8bf;margin-bottom:18px}
+.notice svg{margin-top:2px}
+.step{display:block;color:var(--accent);margin-bottom:5px}
+.section-head{padding:15px 0 24px}
+.section-head h1{font-size:30px}
+.stage{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 49% 35%,#2b3341 0%,#1a202b 46%,#10141c 93%);border:1px solid #ffffff20;border-radius:22px;box-shadow:inset 0 1px #ffffff0a}
+.stage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#d2e0ff21 .8px,transparent 1px) center/18px 18px;mask-image:linear-gradient(#0006,#000 38%,#0005)}
+.stage .row{padding:22px 26px;position:relative;z-index:2;pointer-events:none}
+.model{color:#b4bdce;letter-spacing:.02em}
+.status{color:#c3cad5;display:flex;gap:9px;white-space:nowrap}
+.status:before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:#939aa7;box-shadow:0 0 0 4px #a0a9ba12}
+body[data-page=demo] .status:before,body.busy .status:before{background:var(--accent);box-shadow:0 0 8px #fc864c63}
+body[data-page=live] .status:before{background:#63e69d;box-shadow:0 0 8px #46ed9966}
+.deck{width:min(77%,605px);position:relative;margin:clamp(30px,3.8vw,52px) auto 0;container-type:inline-size}
+.unplugged{display:grid;place-items:center;padding:clamp(18px,3.2vw,34px) 20px clamp(4px,1.5vw,14px);user-select:none;pointer-events:none}
+.plug-hero{width:min(86%,520px);height:auto;overflow:visible;filter:drop-shadow(0 18px 28px #0008)}
+.plug-pulse{animation:plugPulse 2.8s ease-in-out infinite;transform-origin:260px 144px}
+@keyframes plugPulse{0%,100%{opacity:.28;transform:scale(.96)}50%{opacity:.72;transform:scale(1.04)}}
+.cord{position:absolute;bottom:calc(100% - 3.6cqw);width:105%;left:44%;stroke:none;pointer-events:none;filter:drop-shadow(0 3px 3px #0005)}
+.plate,.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;padding:4.7cqw 6cqw}
+.plate{position:relative;background:linear-gradient(165deg,#515762,#272c34 32%,#191e26 72%,#363b44);border-radius:4cqw;border:1px solid #8b919a;box-shadow:inset 0 .28cqw .15cqw #ffffff48,inset 0 0 0 .52cqw #0004,0 .4cqw #252932,0 1.3cqw #12151b,0 1.5cqw #090b10,0 2.8cqw 3cqw #0007;transform:perspective(120cqw) rotateX(10deg);transform-origin:bottom}
+.plate:before{content:'';position:absolute;inset:1.05cqw;border:1px solid #ffffff20;border-radius:3cqw;background:linear-gradient(170deg,#353b43,#1b1f26 80%);box-shadow:inset 0 1px 2px #0009}
+.screw{position:absolute;left:2.55cqw;top:3cqw;width:1.65cqw;aspect-ratio:1;border-radius:50%;background:conic-gradient(#4c5158,#aaaebb,#282c32,#888e96,#4c5158);box-shadow:0 0 0 .24cqw #11161a,0 .35cqw .1cqw #ddedff59}
+.screw:after{content:'';position:absolute;inset:24%;background:#14171c;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.screw:nth-child(even){left:auto;right:2.55cqw}.screw:nth-child(n+3){top:auto;bottom:3cqw}
+.socket{display:block;position:relative;isolation:isolate;aspect-ratio:1.01;background:#090c10;border-radius:3cqw;box-shadow:0 0 0 .55cqw #07090c,inset 0 0 1cqw black;touch-action:manipulation;user-select:none}
+.socket:before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--led);color:var(--led);box-shadow:0 0 2.3cqw .4cqw,0 0 6cqw .7cqw,0 1cqw 1cqw;opacity:var(--power);transition:opacity .15s,background .1s}
+.cap{display:grid;place-items:center;position:absolute;inset:-1.6cqw .35cqw 1cqw;border-radius:2.8cqw;box-shadow:inset 0 .28cqw .15cqw #ffffff51,inset 0 -.3cqw .25cqw #0004,0 .7cqw .55cqw #000a;background:linear-gradient(180deg,#ffffff22,transparent 28%,#0001 68%,#0003),linear-gradient(110deg,#fff1,transparent 50%,#0001),var(--plastic);transition:transform .11s ease-out,filter .17s;pointer-events:none}
+.cap:before{content:'';position:absolute;inset:2% 6.7% 13%;border-radius:17%;background:radial-gradient(ellipse at 50% 16%,#0002,transparent 78%),linear-gradient(155deg,#ffffff2b,transparent 55%,#fff1),var(--plastic);box-shadow:inset .12cqw .22cqw .25cqw #ffffff63,inset -.12cqw -.15cqw .2cqw #ffffff32,0 .17cqw .32cqw #0003}
+.cap:after{content:'';border-radius:inherit;position:absolute;inset:0;opacity:.19;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+.cap svg{width:48%;height:48%;color:#fff;transform:translateY(-12%);filter:drop-shadow(0 .15cqw .12cqw #0003);stroke-width:2.7}
+.socket:hover .cap{filter:brightness(1.09);transform:translateY(-.45cqw)}
+.socket.down .cap,.socket:active .cap{transform:translateY(1.65cqw) scale(.98);filter:brightness(.98)}
+.labels{padding-top:5.7cqw;padding-bottom:0;text-align:center}
+.label{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;border-radius:9px;padding:8px 0;color:#e4e8f1;min-width:0}
+.label[aria-pressed=true]{background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff22}
+.label[aria-pressed=true]:before{content:'';position:absolute;bottom:calc(100% + 6px);border:5px solid transparent;border-bottom-color:#fff}
+.label strong{font-size:clamp(13px,2.4cqw,16px);font-weight:550}
+.label kbd{font-size:clamp(10px,2cqw,13px);padding:3px 7px;box-shadow:0 1px 0 #ffffff25;background:#0b0d1266;color:#ced5e1;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.stage-note{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:24px 12px 21px;color:#abb4c5;text-align:center}
+.stage-note svg{width:16px;height:16px}
+.welcome{padding:36px 2px 0}
+.welcome p{margin-top:10px;font-size:16px;max-width:550px}
+.tools{border-top:1px solid var(--line);margin-top:27px;padding:14px 0;flex-wrap:wrap;gap:8px 20px}
+body:is([data-page=demo],[data-page=live]) .deck{width:min(74%,458px);margin-top:8px}
+body:not([data-page=home]) .stage-note{padding:13px 10px 16px}
+body:not([data-page=home]) .stage .row{padding:16px 21px}
+body:not([data-page=home]) .label{gap:4px}
+.group{gap:12px;flex-wrap:wrap}
+.editor,.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.panel,.card,dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}
+.panel .row{margin-bottom:18px}
+.num{color:var(--accent)}
+.panel p,.bar p,dialog p,.guide p,.fine{font-size:14px}
+.divider{height:1px;background:var(--line);margin:24px 0 20px}
+select{width:100%;text-overflow:ellipsis;padding-right:24px}
+#record{width:100%;background:transparent;margin-top:10px}
+#record:hover{background:var(--raised)}
+#recorder{margin-top:10px;padding:12px;border:1px solid var(--accent);border-radius:12px}
+#recorder output{display:block;font-size:16px;padding:7px 0;overflow-wrap:anywhere}
+#recorder .link{min-height:32px;text-decoration:underline}
+.picker,.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(5px,.7vw,10px);margin:16px 0 10px}
+.mini{position:relative;aspect-ratio:1;container-type:inline-size;border-radius:20%}
+.mini .cap{inset:0;border-radius:18%;box-shadow:inset 0 1px 1px #fff4,inset 0 -2px 1px #0005,0 2px 2px #0006}
+.mini .cap:before{box-shadow:inset 0 1px 1px #fff5,0 1px 1px #0003}
+.mini .cap svg{width:57%;height:57%}
+.mini:hover,.swatch:hover{transform:translateY(-2px)}
+.mini[aria-pressed=true],.swatch[aria-pressed=true]:after{outline:2px solid white;outline-offset:2px}
+#capName{display:block;margin:14px 0 4px;font-size:14px}
+#match{color:#ffb48e;font-size:13px;min-height:34px;text-align:left;justify-content:start}
+.color{position:relative;display:flex;gap:12px;align-items:center;cursor:pointer;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.color input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0}
+.color:focus-within{outline:2px solid #ffc192}
+#sample{width:24px;height:24px;border-radius:6px;border:1px solid #ffffff36}
+#hex{font-size:14px;flex:1}
+.swatch{height:36px}
+.swatch:after{content:'';width:min(78%,33px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 1px 2px #fff5,0 2px 2px #0005,inset 0 0 0 1px #fff2;background:linear-gradient(#fff2,transparent),var(--swatch)}
+.segments{display:flex;margin:14px 0 10px}
+.segments button{flex:1;padding:5px 7px;min-height:34px}
+#modeNote{min-height:3em}
+.panel .brightness{margin:16px 0 6px;font-size:14px}
+input[type=range]{width:100%;margin:0;height:30px}
+.bar{margin-top:16px;padding:21px 0;flex-wrap:wrap}
+.bar p{max-width:430px}
+#saveState{display:block;font-size:15px;margin-bottom:3px;color:var(--text)}
+details{margin-top:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;line-height:40px}
+pre{font:12px/1.6 var(--mono);padding:15px;background:#06080c;border-radius:12px;max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.guide{counter-reset:guide;margin:20px 0 10px}
+.card{display:flex;align-items:flex-start;flex-direction:column;gap:12px;counter-increment:guide}
+.card h2{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.025em}
+.card h2:before{content:counter(guide);display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;background:#2b3340;color:white;font:13px var(--mono)}
+.figure{background:#0d1017;border-radius:12px;width:100%;height:155px;stroke:#9ba9bd;stroke-width:1.6;overflow:visible}
+.figure text{fill:#e2e8f3;stroke:none;font:12px var(--mono)}
+.figure .hot{stroke:var(--accent);stroke-width:2.5}
+.card .btn{margin-top:auto}
+#skip{margin-left:5px;text-decoration:underline;text-underline-offset:3px;color:var(--text);min-height:32px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;max-width:calc(100% - 28px);width:max-content;border:1px solid #ffffff30;background:#262d39;border-radius:13px;box-shadow:0 8px 22px #0004;padding:14px 20px;z-index:5;pointer-events:none}
+dialog{max-width:min(420px,92%);color:var(--text)}dialog::backdrop{background:#020409b5;backdrop-filter:blur(5px)}dialog p{margin:15px 0 25px}dialog .group{justify-content:flex-end}
+.reveal{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.2;transform:translateY(5px)}}
+@media(min-width:851px) and (max-height:840px){header{padding:18px 0}.deck{width:min(70%,530px);margin-top:24px}.stage-note{padding:14px}.welcome{padding-top:23px}.tools{margin-top:20px;padding:10px 0}}
+@media(max-width:850px){main{padding:0 24px 32px}.editor{grid-template-columns:1fr}.mini{max-width:60px;width:100%;justify-self:center}.welcome p{font-size:15px}.btn.big{padding:13px 20px}.guide{gap:12px}.card{padding:17px}.stage .row{padding:17px 19px}.deck{width:83%}.bar p{max-width:340px}.cord{width:118%;left:43%}}
+@media(max-width:680px){header{padding:20px 0;gap:10px;flex-wrap:wrap}.brand{font-size:17px;gap:7px}.brand svg{width:32px}.controls{gap:6px}.os button,.lang button,.view-switch button{padding:4px 10px;font-size:12px}.guide{grid-template-columns:1fr}.welcome{flex-direction:column;align-items:stretch;padding-top:24px;gap:21px}.welcome .btn{width:100%}.tools{margin-top:22px;align-items:flex-start;flex-direction:column;gap:3px}.stage .row,body:not([data-page=home]) .stage .row{padding:15px;gap:5px}.model,.status{font-size:10px}.long{display:none}.deck,body:is([data-page=demo],[data-page=live]) .deck{width:94%;margin-top:36px}.cord{width:127%;left:42.5%;transform:scaleY(1.38);transform-origin:bottom}.label{gap:5px;padding:7px 2px}.label strong{font-size:12px}.label kbd{font-size:10px;padding:3px 4px}.stage-note{font-size:12px;padding:16px 8px}.section-head{padding:6px 0 17px;flex-wrap:wrap}.section-head h1{font-size:25px}.section-head .btn{font-size:13px;min-height:40px;padding:9px 11px}.section-head .link{font-size:13px}.bar{padding:12px 0}.bar .btn{width:100%}.bar p{max-width:100%}.stage{border-radius:17px}.picker{grid-template-columns:repeat(4,1fr);gap:14px}.swatches{gap:2px}.editor{gap:12px}.panel{padding:18px}.panel .row{gap:8px}.panel h2{font-size:18px}.btn{font-size:14px}.segments button{font-size:12px}main{padding:0 14px 25px}}
+@media(max-width:420px){.brand svg{display:none}.os button,.lang button,.view-switch button{padding:4px 8px}.model{letter-spacing:-.04em}.brand{font-size:16px}.section-head .group{gap:7px}.section-head .btn .icon{display:none}.panel{padding:16px}.label kbd{font-size:9px;letter-spacing:-.03em;padding:3px 2px}.step{font-size:11px}.section-head h1{font-size:22px}.segment button{padding:4px}.stage-note svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="home">
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mic" viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="32" rx="10"/><path d="M13 14h6m-6 6h6m-6 6h6m10-12h6m-6 6h6m-6 6h6M20 36v5h8v-5m-4 5v3"/></symbol>
+<symbol id="enter" viewBox="0 0 48 48"><path d="M39 10v17a3 3 0 0 1-3 3H8m10-10L8 30l10 10" stroke-width="4.6"/></symbol>
+<symbol id="approve" viewBox="0 0 48 48"><path d="m7 25 11 11 23-25" stroke-width="5"/></symbol>
+<symbol id="terminal" viewBox="0 0 48 48"><path d="m7 11 13 13L7 37m17-1h17" stroke-width="4"/></symbol>
+<symbol id="spark" viewBox="0 0 48 48"><path fill="currentColor" stroke="none" d="M24 1C27 17 31 21 47 24 31 27 27 31 24 47 21 31 17 27 1 24 17 21 21 17 24 1Z"/></symbol>
+<symbol id="camera" viewBox="0 0 48 48"><path d="M5 16V7h10m18 0h10v9M5 32v9h10m18 0h10v-9M11 18h7l3-4h6l3 4h7v16H11Z"/><circle cx="24" cy="26" r="4.5"/></symbol>
+<symbol id="copy" viewBox="0 0 48 48"><rect x="16" y="15" width="23" height="27" rx="4"/><path d="M29 10V9a3 3 0 0 0-3-3H10a3 3 0 0 0-3 3v20a3 3 0 0 0 3 3h1"/></symbol>
+<symbol id="undo" viewBox="0 0 48 48"><path d="M7 8v14h14M8 21a16 16 0 1 1 4 14" stroke-width="3.8"/></symbol>
+<symbol id="usb" viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="10" rx="2"/><path d="M9 8V2h6v6m-3 10v4m-2-10h4"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></symbol>
+<symbol id="pointer" viewBox="0 0 24 24"><path d="m8 8 13 5-6 2-2 6ZM3 3l2 2m4-4v3M1 9h3m12-6-3 3M3 16l3-3"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+<symbol id="save-icon" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3Zm4 0v7h8V3M7 21v-7h10v7"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="record-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 2c-2 4-7 9-7 13a7 7 0 0 0 14 0c0-4-5-9-7-13Z"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 2 10"/></symbol>
+<symbol id="board" viewBox="0 0 210 82"><rect x="1" y="1" width="208" height="80" rx="10" fill="#202632"/><g fill="#313a49"><rect x="11" y="12" width="56" height="56" rx="8"/><rect x="77" y="12" width="56" height="56" rx="8"/><rect x="143" y="12" width="56" height="56" rx="8"/></g><use href="#spark" x="22" y="23" width="34" height="34"/><use href="#mic" x="88" y="23" width="34" height="34"/><use href="#enter" x="154" y="23" width="34" height="34"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 46 28" aria-hidden="true" fill="none"><g stroke="none" fill="currentColor" transform="skewX(-11)"><rect x="5" y="4" width="11" height="20" rx="3"/><rect x="19" y="4" width="11" height="20" rx="3"/><rect x="33" y="4" width="11" height="20" rx="3" fill="#ff925a"/></g></svg>AI Keyboard</div>
+<div class="controls">
+<div id="viewSwitch" class="view-switch" role="group" data-i18n-aria="viewAria" aria-label="Tryb widoku" hidden><button data-view="user" data-i18n="viewUser">Widok użytkownika</button><button data-view="diag" data-i18n="viewDiag">Widok diagnosty</button></div>
+<div class="os" role="group" data-i18n-aria="osAria" aria-label="System operacyjny"><button>macOS</button><button>Windows</button><button>Linux</button></div>
+<div class="lang" role="group" data-i18n-aria="langAria" aria-label="Język"><button data-lang="pl">PL</button><button data-lang="en">EN</button></div>
+</div>
+</header>
+<div id="guard" class="notice" hidden><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span id="guardText">Do połączenia przez USB otwórz tę stronę w Chrome, Edge lub Arc na komputerze.</span></div>
+<div id="error" class="notice" role="alert" hidden></div>
+<section id="install" hidden>
+<div class="section-head"><div><span class="step" data-i18n="step1">Krok 1 / 2</span><h1 tabindex="-1" data-i18n="installTitle">Wgraj oprogramowanie</h1></div><button class="link home"><svg class="icon" aria-hidden="true"><use href="#back"/></svg><span data-i18n="back">Wróć</span></button></div>
+<p class="fine"><span data-i18n="installSkipLead">Jeśli Twoja klawiatura została dostarczona z wgranym oprogramowaniem AI Keyboard, pomiń ten krok.</span><button id="skip" class="link connect" data-i18n="connectNow">Połącz teraz</button></p>
+<div class="guide">
+<article class="card">
+<svg class="figure" viewBox="0 0 320 155" aria-hidden="true"><use href="#board" x="55" y="67" width="210" height="82"/><rect x="147" y="65" width="26" height="6" rx="3" fill="#0a0d11"/><path d="M160 0v15" stroke-width="8"/><rect x="150" y="14" width="20" height="23" rx="4" fill="#333c4c"/><rect x="154" y="37" width="12" height="9" rx="1"/><path class="hot" d="M195 49V15m-9 9 9-9 9 9"/><text x="88" y="32">USB-C</text></svg>
+<h2 data-i18n="card1Title">Odłącz kabel</h2><p data-i18n="card1Body">Odepnij przewód USB-C od klawiatury. Drugi koniec zostaw w komputerze.</p>
+</article>
+<article class="card">
+<svg class="figure" viewBox="0 0 320 155" data-i18n-aria="bootSvgAria" aria-label="Spód płytki z zaznaczonym przyciskiem BOOT" role="img"><rect x="45" y="48" width="230" height="93" rx="10" fill="#192b30"/><g fill="#0b1019"><circle cx="57" cy="60" r="3"/><circle cx="263" cy="60" r="3"/><circle cx="57" cy="129" r="3"/><circle cx="263" cy="129" r="3"/><rect x="142" y="79" width="36" height="36" rx="4" transform="rotate(45 160 97)"/></g><path stroke="#526a74" d="M73 80h37l17 17h8m-60 15h33l12-12h13m55 0h50m-49 4h26l18 18m-49-33 10-10h19M160 61v9"/><rect x="146" y="42" width="28" height="18" rx="3" fill="#455261"/><path d="M160 0v15" stroke-width="8"/><rect x="150" y="12" width="20" height="21" rx="3" fill="#333c4c"/><path class="hot" d="M193 8v27m-8-8 8 8 8-8"/><rect x="81" y="88" width="20" height="17" rx="3" fill="#8691a3"/><circle cx="91" cy="96" r="5" fill="#0c1019"/><circle cx="91" cy="96" r="19" class="hot"/><path class="hot" d="M91 77V32H46"/><text x="46" y="23">BOOT</text><text x="202" y="65" data-i18n="svgBottom">SPÓD</text></svg>
+<h2 data-i18n="card2Title">Przytrzymaj BOOT</h2><p data-i18n-html="card2Body">Na spodzie płytki wciśnij i przytrzymaj <code>BOOT</code>. Podłącz USB-C i puść przycisk.</p>
+</article>
+<article class="card" id="transfer">
+<svg class="figure" viewBox="0 0 320 155" role="img" data-i18n-aria="copySvgAria" aria-label="Przenieś plik UF2 na dysk RPI-RP2"><rect x="20" y="12" width="280" height="131" rx="9" fill="#1a202b"/><path d="M20 42h280M137 42v101" stroke="#485261"/><text id="managerTitle" x="35" y="32">Finder</text><rect x="28" y="77" width="101" height="28" rx="6" fill="#394356" stroke="none"/><path d="M37 84h17l2 13H35Zm-1 8h19"/><text x="63" y="95">RPI-RP2</text><path d="M208 59h28l13 13v37h-41Z M236 59v14h13"/><text x="214" y="95">.uf2</text><path class="hot" d="M199 86q-31-16-67 3m6-11-6 11 12 3"/><path d="m243 94 18 10-8 2-3 9Z" fill="#fff" stroke="#10141a"/></svg>
+<h2 data-i18n="card3Title">Skopiuj plik na RPI-RP2</h2><p><span id="manager"></span> <span data-i18n-html="card3Tail">Przeciągnij pobrany plik <code>.uf2</code> na dysk <code>RPI-RP2</code>.</span></p>
+<a class="btn primary" href="ai-keyboard-waveshare-rp2040.uf2" download><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-i18n="downloadUf2">Pobierz AI Keyboard .uf2</span></a>
+</article>
+<article class="card">
+<svg class="figure" viewBox="0 0 320 155" aria-hidden="true"><use href="#board" x="55" y="49" width="210" height="82"/><path d="M160 0v26" stroke-width="8"/><rect x="149" y="23" width="22" height="29" rx="4" fill="#333c4c"/><circle cx="254" cy="53" r="23" fill="#17392e" stroke="#73e2ad"/><use href="#approve" x="241" y="40" width="26" height="26" color="#73e2ad"/></svg>
+<h2 data-i18n="card4Title">Połącz klawiaturę</h2><p data-i18n="card4Body">Po około 2 sekundach dysk zniknie sam. Zostaw kabel podłączony. Kliknij poniżej i wybierz port klawiatury.</p>
+<button class="btn primary connect"><svg class="icon" aria-hidden="true"><use href="#usb"/></svg><span data-i18n="connectAi">Połącz z AI Keyboard</span></button>
+</article>
+</div>
+<button class="link demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-i18n="demoBtn">Podgląd bez klawiatury (Demo)</span></button>
+</section>
+<section id="configHead" class="section-head" hidden>
+<div><span id="configStep" class="step" data-i18n="step2">Krok 2 / 2</span><h1 tabindex="-1" data-i18n="configTitle">Konfigurator</h1></div>
+<div class="group"><button class="link home" id="exit">Zamknij demo</button><button id="join" class="btn connect" data-i18n="connectBtn">Połącz klawiaturę</button></div>
+</section>
+<section class="stage" id="stage" data-i18n-aria="stageAria" aria-label="Interaktywny podgląd klawiatury">
+<div class="row"><span class="model"><span class="long">Waveshare / </span>RP2040-Keyboard-3</span><span class="status" id="status" role="status">Niepołączona</span></div>
+<div class="unplugged" id="unplugged" aria-hidden="true">
+<svg class="plug-hero" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="usbGlow" cx="50%" cy="62%" r="48%"><stop offset="0%" stop-color="#ff9761" stop-opacity=".24"/><stop offset="55%" stop-color="#6084c4" stop-opacity=".08"/><stop offset="100%" stop-color="#10141c" stop-opacity="0"/></radialGradient>
+<linearGradient id="cableBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141820"/><stop offset="50%" stop-color="#2c323d"/><stop offset="100%" stop-color="#151921"/></linearGradient>
+<linearGradient id="shellGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#11151c"/><stop offset="18%" stop-color="#2d3440"/><stop offset="46%" stop-color="#454e5d"/><stop offset="78%" stop-color="#222731"/><stop offset="100%" stop-color="#0e1117"/></linearGradient>
+<linearGradient id="metalTip" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e7786"/><stop offset="22%" stop-color="#cfd6e3"/><stop offset="50%" stop-color="#f2f5fa"/><stop offset="78%" stop-color="#9ca6b7"/><stop offset="100%" stop-color="#5d6574"/></linearGradient>
+<path id="heroWire" d="M260 44 C260 -14 385 18 492 -28 C580 -66 665 -112 760 -190"/>
+</defs>
+<ellipse cx="260" cy="140" rx="145" ry="70" fill="url(#usbGlow)" stroke="none"/>
+<g fill="none" stroke-linecap="round">
+<use href="#heroWire" stroke="#080a0e" stroke-width="20"/>
+<use href="#heroWire" stroke="#1d222b" stroke-width="16"/>
+<use href="#heroWire" stroke="#363d4a" stroke-width="8" transform="translate(-1.5 -2)"/>
+<use href="#heroWire" stroke="#5b6474" stroke-width="2" transform="translate(-2.5 -4)"/>
+<use href="#heroWire" stroke="#040507" opacity=".35" stroke-dasharray="1.5 3.5" stroke-width="16"/>
+</g>
+<g stroke="none">
+<rect x="242" y="34" width="36" height="32" rx="7" fill="url(#shellGrad)"/>
+<rect x="244" y="42" width="32" height="3" rx="1.5" fill="#0d1016"/>
+<rect x="244" y="49" width="32" height="3" rx="1.5" fill="#0d1016"/>
+<rect x="244" y="56" width="32" height="3" rx="1.5" fill="#0d1016"/>
+<rect x="228" y="62" width="64" height="72" rx="11" fill="url(#shellGrad)"/>
+<rect x="229" y="63" width="62" height="70" rx="10" fill="none" stroke="#ffffff26" stroke-width="1.2"/>
+<rect x="246" y="88" width="28" height="12" rx="6" fill="#0f131a" stroke="#9aa4b655" stroke-width="1.3"/>
+<rect x="241" y="134" width="38" height="29" rx="5" fill="url(#metalTip)"/>
+<rect x="241" y="134" width="38" height="4" fill="#1b2029" opacity=".55"/>
+<rect x="249" y="143" width="6" height="9" rx="2" fill="#464e5c" opacity=".7"/>
+<rect x="265" y="143" width="6" height="9" rx="2" fill="#464e5c" opacity=".7"/>
+<rect x="244" y="159" width="32" height="2.5" rx="1.2" fill="#ffffffaa"/>
+</g>
+<g class="plug-pulse" fill="none">
+<rect x="226" y="180" width="68" height="22" rx="11" stroke="#ff9761" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="241" y="187" width="38" height="8" rx="4" stroke="#ff976199" stroke-width="1.3"/>
+</g>
+<text x="260" y="216" text-anchor="middle" fill="#8f99ac" stroke="none" style="font:500 11px var(--mono);letter-spacing:.16em">USB-C</text>
+</svg>
+</div>
+<div class="deck" id="deck" hidden>
+<svg class="cord" viewBox="0 0 670 170" aria-hidden="true">
+<defs><linearGradient id="plug"><stop stop-color="#0a0c11"/><stop offset=".12" stop-color="#30353d"/><stop offset=".32" stop-color="#474c54"/><stop offset=".74" stop-color="#252830"/><stop offset="1" stop-color="#0b0e13"/></linearGradient><path id="wire" d="M38 138C35 24 211 71 323 48S590 18 681 -49"/></defs>
+<g fill="none"><use href="#wire" stroke="#090a0d" stroke-width="17"/><use href="#wire" stroke="#1c1f24" stroke-width="14"/><use href="#wire" stroke="#32363e" stroke-width="8" transform="translate(-1 -2)"/><use href="#wire" stroke="#51545b" stroke-width="2" transform="translate(-2 -4)"/><use href="#wire" stroke="#030406" opacity=".33" stroke-dasharray="1 3" stroke-width="15"/></g>
+<g fill="url(#plug)"><rect x="27" y="104" width="22" height="28" rx="5"/><rect x="18" y="125" width="40" height="45" rx="7"/></g><path stroke="#121418" d="M28 110h20m-20 5h20m-20 5h20"/><rect x="27" y="137" width="22" height="9" rx="4" stroke="#a8acb566" stroke-width="1.5" fill="none"/>
+</svg>
+<div class="plate" id="plate"><i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i></div>
+<div class="labels" id="labels"></div>
+</div>
+<div class="stage-note"><svg class="icon" aria-hidden="true"><use id="hintIcon" href="#usb"/></svg><span id="hint">Podłącz AI Keyboard kablem USB-C, aby rozpocząć.</span></div>
+</section>
+<section id="home">
+<div class="welcome row"><div><h1 tabindex="-1" data-i18n="homeTitle">Skonfiguruj klawiaturę</h1><p data-i18n="homeBody">Podłącz AI Keyboard kablem USB-C i wybierz jej port w przeglądarce. Odczytamy skróty i kolory klawiszy.</p></div><button class="btn primary big connect"><svg class="icon" aria-hidden="true"><use href="#usb"/></svg><span data-i18n="connectBtn">Połącz klawiaturę</span></button></div>
+<div class="tools" id="homeTools" hidden><button class="link" id="first"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-i18n="firstSetup">Pierwsze uruchomienie (wgraj .uf2)</span></button><button class="link demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-i18n="demoBtn">Podgląd bez klawiatury (Demo)</span></button></div>
+</section>
+<section id="config" hidden>
+<div class="editor">
+<div class="panel">
+<div class="row"><h2><label for="preset" data-i18n="shortcutHeading">Skrót klawiszowy</label></h2><span class="num keyNumber"></span></div>
+<select id="preset"></select>
+<button id="record" class="btn"><svg class="icon" aria-hidden="true"><use href="#record-icon"/></svg><span data-i18n="recordBtn">Nagraj własny skrót</span></button>
+<div id="recorder" hidden><p id="recHint" data-i18n="recHint">Wciśnij skrót na klawiaturze komputera. Możesz też nacisnąć i puścić same modyfikatory.</p><output id="chord"></output><button class="link" id="cancelRecord" data-i18n="cancel">Anuluj</button></div>
+<div class="divider"></div>
+<h3 data-i18n="keycapHeading">Nakładka</h3>
+<div id="caps" class="picker" role="group" data-i18n-aria="keycapAria" aria-label="Nakładka klawisza"></div>
+<strong id="capName"></strong>
+<p data-i18n="keycapNote">Wybór nakładki zmienia tylko podgląd.</p>
+<button id="match" class="link"><svg class="icon" aria-hidden="true"><use href="#drop"/></svg><span data-i18n="matchLed">Dopasuj kolor LED do nakładki</span></button>
+</div>
+<div class="panel">
+<div class="row"><h2 data-i18n="ledColorHeading">Kolor LED</h2><span class="num keyNumber"></span></div>
+<label class="color"><span id="sample"></span><output id="hex"></output><span class="fine" data-i18n="changeColor">Zmień kolor</span><input id="color" type="color" data-i18n-aria="customLedAria" aria-label="Własny kolor LED"></label>
+<div id="swatches" class="swatches" role="group" data-i18n-aria="presetLedAria" aria-label="Gotowe kolory LED"></div>
+<div class="divider"></div>
+<div class="row"><h3 data-i18n="backlightHeading">Podświetlenie</h3><span class="fine" data-i18n="wholeKeyboard">Cała klawiatura</span></div>
+<div class="segments" role="group" data-i18n-aria="backlightAria" aria-label="Tryb podświetlenia"><button data-mode="1" data-i18n="modeReactive">Reaktywny</button><button data-mode="2" data-i18n="modeStatic">Stały</button><button data-mode="0" data-i18n="modeOff">Wyłączone</button></div>
+<p id="modeNote"></p>
+<div class="row brightness"><label for="brightness" data-i18n="brightness">Jasność</label><output id="level" for="brightness"></output></div>
+<input id="brightness" min="15" max="255" type="range">
+</div>
+</div>
+<div class="bar"><div><strong id="saveState" role="status"></strong><p id="saveNote"></p></div><button id="save" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#save-icon"/></svg><span data-i18n="saveBtn">Zapisz w pamięci klawiatury</span></button></div>
+<div class="tools"><button class="link" id="reset"><svg class="icon" aria-hidden="true"><use href="#rotate"/></svg><span data-i18n="resetBtn">Domyślne AI</span></button><button class="link" id="boot"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-i18n="bootBtn">Aktualizacja firmware (BOOT)</span></button></div>
+</section>
+<details id="console" hidden><summary data-i18n="consoleSummary">Konsola WebSerial</summary><pre id="log"></pre><div class="row"><button id="ping" class="link" data-i18n="pingBtn">Test połączenia (PING)</button><button class="link" id="clear" data-i18n="clearBtn">Wyczyść</button></div></details>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogBody"><form method="dialog"><h2 id="dialogTitle"></h2><p id="dialogBody"></p><div class="group"><button class="link" value="cancel" autofocus data-i18n="cancel">Anuluj</button><button class="btn primary" id="confirm" value="ok"></button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const pressed = (element, value) => element.setAttribute('aria-pressed',String(value));
+const supportsSerial = 'serial' in navigator && !!navigator.serial;
+const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+let os = /mac|iphone|ipad/i.test(platform) ? 0 : /win/i.test(platform) ? 1 : 2;
+const LANG_KEY = 'ai-keyboard-lang';
+const DIAG_FLAG_KEY = 'ai-keyboard-diag';
+const VIEW_MODE_KEY = 'ai-keyboard-view';
+function hasDiagFlag(){
+  try{return /^(1|true|on)$/i.test(localStorage.getItem(DIAG_FLAG_KEY) || '');}catch{return false;}
+}
+let diagEnabled = hasDiagFlag();
+let diagView = false;
+if(diagEnabled){
+  try{diagView = localStorage.getItem(VIEW_MODE_KEY) !== 'user';}catch{diagView = true;}
+}
+const isDiag = () => diagEnabled && diagView;
+const I18N = {
+  pl: {
+    locale:'pl-PL',
+    title:'AI Keyboard — Konfigurator',
+    osAria:'System operacyjny',
+    langAria:'Język',
+    viewAria:'Tryb widoku',
+    viewUser:'Widok użytkownika',
+    viewDiag:'Widok diagnosty',
+    guardUser:'Do połączenia przez USB otwórz tę stronę w Chrome, Edge lub Arc na komputerze.',
+    guardDiag:'Do połączenia przez USB otwórz tę stronę w Chrome, Edge lub Arc na komputerze. Tutaj możesz skorzystać z demo i pobrać plik .uf2.',
+    step1:'Krok 1 / 2',
+    installTitle:'Wgraj oprogramowanie',
+    back:'Wróć',
+    installSkipLead:'Jeśli Twoja klawiatura została dostarczona z wgranym oprogramowaniem AI Keyboard, pomiń ten krok.',
+    connectNow:'Połącz teraz',
+    card1Title:'Odłącz kabel',
+    card1Body:'Odepnij przewód USB-C od klawiatury. Drugi koniec zostaw w komputerze.',
+    bootSvgAria:'Spód płytki z zaznaczonym przyciskiem BOOT',
+    svgBottom:'SPÓD',
+    card2Title:'Przytrzymaj BOOT',
+    card2Body:'Na spodzie płytki wciśnij i przytrzymaj <code>BOOT</code>. Podłącz USB-C i puść przycisk.',
+    copySvgAria:'Przenieś plik UF2 na dysk RPI-RP2',
+    card3Title:'Skopiuj plik na RPI-RP2',
+    card3Tail:'Przeciągnij pobrany plik <code>.uf2</code> na dysk <code>RPI-RP2</code>.',
+    downloadUf2:'Pobierz AI Keyboard .uf2',
+    card4Title:'Połącz klawiaturę',
+    card4Body:'Po około 2 sekundach dysk zniknie sam. Zostaw kabel podłączony. Kliknij poniżej i wybierz port klawiatury.',
+    connectAi:'Połącz z AI Keyboard',
+    demoBtn:'Podgląd bez klawiatury (Demo)',
+    step2:'Krok 2 / 2',
+    configTitle:'Konfigurator',
+    connectBtn:'Połącz klawiaturę',
+    disconnect:'Rozłącz',
+    closeDemo:'Zamknij demo',
+    stageAria:'Interaktywny podgląd klawiatury',
+    statusBusy:'Łączenie…',
+    statusLive:'Połączona',
+    statusDemo:'Tryb demo',
+    statusIdle:'Niepołączona',
+    homeTitle:'Skonfiguruj klawiaturę',
+    homeBody:'Podłącz AI Keyboard kablem USB-C i wybierz jej port w przeglądarce. Odczytamy skróty i kolory klawiszy.',
+    firstSetup:'Pierwsze uruchomienie (wgraj .uf2)',
+    shortcutHeading:'Skrót klawiszowy',
+    recordBtn:'Nagraj własny skrót',
+    recHint:'Wciśnij skrót na klawiaturze komputera. Możesz też nacisnąć i puścić same modyfikatory.',
+    recWait:'Czekam na skrót…',
+    cancel:'Anuluj',
+    keycapHeading:'Nakładka',
+    keycapAria:'Nakładka klawisza',
+    keycapNote:'Wybór nakładki zmienia tylko podgląd.',
+    matchLed:'Dopasuj kolor LED do nakładki',
+    ledColorHeading:'Kolor LED',
+    changeColor:'Zmień kolor',
+    customLedAria:'Własny kolor LED',
+    presetLedAria:'Gotowe kolory LED',
+    backlightHeading:'Podświetlenie',
+    wholeKeyboard:'Cała klawiatura',
+    backlightAria:'Tryb podświetlenia',
+    modeReactive:'Reaktywny',
+    modeStatic:'Stały',
+    modeOff:'Wyłączone',
+    modeNotes:[
+      'Diody są wyłączone. Wybrane kolory zostają w ustawieniach.',
+      'Klawisze są zgaszone w spoczynku. Zapalają się w wybranym kolorze po naciśnięciu.',
+      'Klawisze świecą stale. Po naciśnięciu rozbłyskują na biało.'
+    ],
+    brightness:'Jasność',
+    saveBtn:'Zapisz w pamięci klawiatury',
+    resetBtn:'Domyślne AI',
+    bootBtn:'Aktualizacja firmware (BOOT)',
+    consoleSummary:'Konsola WebSerial',
+    pingBtn:'Test połączenia (PING)',
+    clearBtn:'Wyczyść',
+    emptyLog:'Brak transmisji.',
+    hintEdit:'Wybierz klawisz, żeby zmienić jego ustawienia.',
+    hintHome:'Podłącz AI Keyboard kablem USB-C, aby rozpocząć.',
+    hintRelease:'Puść klawisze, aby zastosować zmiany.',
+    managersTitle:['Finder','Eksplorator plików','Menedżer plików'],
+    managersLead:['Otwórz Finder.','Otwórz Eksplorator plików.','Otwórz menedżer plików.'],
+    homeKeys:['Enter','Zrzut ekranu','Dyktowanie'],
+    keyLabel:n=>'Klawisz '+n,
+    keyAria:(n,cap,combo)=>`Klawisz ${n}: ${cap}, ${combo}`,
+    space:'Spacja',
+    noShortcut:'Brak skrótu',
+    customPrefix:'Własny — ',
+    saveStateDemo:'Tryb demo',
+    saveStateSaving:'Czekam na potwierdzenie…',
+    saveStateDirty:'Niezapisane zmiany',
+    saveStateSaved:'Zapisano w klawiaturze',
+    saveStateLoaded:'Konfiguracja z klawiatury',
+    saveNoteDemo:'Zmiany są tylko w podglądzie. Po połączeniu odczytamy ustawienia z klawiatury.',
+    saveNoteLive:'Zmiany działają od razu. Zapisz je, aby zachować ustawienia po odłączeniu kabla.',
+    caps:[
+      ['Mikrofon studyjny','Czerwony'],
+      ['Enter','Zielony'],
+      ['Zatwierdź','Zielony'],
+      ['Terminal','Czarny'],
+      ['Iskra AI','Terakota'],
+      ['Zrzut ekranu','Niebieski'],
+      ['Kopiuj / wklej','Grafitowy'],
+      ['Cofnij','Grafitowy']
+    ],
+    presets:[
+      'Enter','Zrzut całego ekranu','Dyktowanie · Wispr Flow (Fn / Globe)',
+      'Dyktowanie · Ctrl + Option (przytrzymaj)','Zrzut wycinka',
+      'Plan / Auto','Dyktowanie T3','Kopiuj','Wklej','Cofnij',
+      'Esc','Zatwierdź','F18'
+    ],
+    toastSet:combo=>'Ustawiono: '+combo,
+    toastUnsupported:'Nieobsługiwany klawisz. Spróbuj innego skrótu.',
+    toastSaved:'Zapisano. Ustawienia zostaną po odłączeniu kabla. Nie potrzebujesz aplikacji w tle.',
+    toastReset:'Przywrócono i zapisano ustawienia domyślne.',
+    toastPong:'Klawiatura odpowiada.',
+    toastNoPortUser:'Nie wybrano portu. Jeśli lista jest pusta, sprawdź połączenie kabla USB-C.',
+    toastNoPortDiag:'Nie wybrano portu. Jeśli lista jest pusta, sprawdź kabel USB lub wybierz pierwsze uruchomienie.',
+    toastDemoReset:'Przywrócono ustawienia demo.',
+    errLost:'Połączenie USB zostało przerwane. Sprawdź kabel i połącz się ponownie.',
+    errGetTimeoutUser:'Nie wykryto AI Keyboard na wybranym porcie. Sprawdź kabel USB-C i wybierz właściwy port.',
+    errGetTimeout:'Nie otrzymaliśmy ustawień AI Keyboard. Jeśli to nowa płytka, wgraj oprogramowanie. Jeśli już je masz, sprawdź port i spróbuj ponownie.',
+    errCmdTimeout:'Klawiatura nie potwierdziła operacji. Połącz ją ponownie, żeby sprawdzić ustawienia.',
+    errBooting:'Tryb BOOT jest aktywny. Pomiń punkty 1 i 2. Skopiuj plik .uf2 na dysk RPI-RP2.',
+    errPortOpen:'Nie można otworzyć portu. Zamknij inne aplikacje i karty korzystające z klawiatury, sprawdź uprawnienia USB i spróbuj ponownie.',
+    dlgDisconnect:['Rozłączyć klawiaturę?','Po odłączeniu zasilania niezapisane zmiany znikną.','Rozłącz'],
+    dlgReset:['Przywrócić domyślne AI?','Ta operacja od razu zastąpi i zapisze w pamięci klawiatury wszystkie skróty i ustawienia LED.','Przywróć i zapisz'],
+    dlgBoot:['Przejść do trybu BOOT?','Klawiatura uruchomi się ponownie jako dysk RPI-RP2. Niezapisane zmiany znikną.','Uruchom BOOT']
+  },
+  en: {
+    locale:'en-US',
+    title:'AI Keyboard — Configurator',
+    osAria:'Operating system',
+    langAria:'Language',
+    viewAria:'View mode',
+    viewUser:'User view',
+    viewDiag:'Diagnostic view',
+    guardUser:'To connect over USB, open this page in Chrome, Edge, or Arc on a desktop computer.',
+    guardDiag:'To connect over USB, open this page in Chrome, Edge, or Arc on a desktop computer. Here you can try the demo and download the .uf2 file.',
+    step1:'Step 1 / 2',
+    installTitle:'Install firmware',
+    back:'Back',
+    installSkipLead:'If your keyboard arrived with AI Keyboard firmware preinstalled, skip this step.',
+    connectNow:'Connect now',
+    card1Title:'Unplug the cable',
+    card1Body:'Unplug the USB-C cable from the keyboard. Leave the other end connected to your computer.',
+    bootSvgAria:'Bottom of the board highlighting the BOOT button',
+    svgBottom:'BOTTOM',
+    card2Title:'Hold BOOT',
+    card2Body:'Press and hold <code>BOOT</code> on the bottom of the board. Plug in USB-C, then release the button.',
+    copySvgAria:'Copy the UF2 file to the RPI-RP2 drive',
+    card3Title:'Copy file to RPI-RP2',
+    card3Tail:'Drag the downloaded <code>.uf2</code> file onto the <code>RPI-RP2</code> drive.',
+    downloadUf2:'Download AI Keyboard .uf2',
+    card4Title:'Connect keyboard',
+    card4Body:'After about 2 seconds the drive will disappear on its own. Keep the cable plugged in. Click below and select the keyboard port.',
+    connectAi:'Connect to AI Keyboard',
+    demoBtn:'Preview without keyboard (Demo)',
+    step2:'Step 2 / 2',
+    configTitle:'Configurator',
+    connectBtn:'Connect keyboard',
+    disconnect:'Disconnect',
+    closeDemo:'Close demo',
+    stageAria:'Interactive keyboard preview',
+    statusBusy:'Connecting…',
+    statusLive:'Connected',
+    statusDemo:'Demo mode',
+    statusIdle:'Not connected',
+    homeTitle:'Configure your keyboard',
+    homeBody:'Connect AI Keyboard with a USB-C cable and choose its port in your browser. We will read its shortcuts and key colors.',
+    firstSetup:'First-time setup (install .uf2)',
+    shortcutHeading:'Keyboard shortcut',
+    recordBtn:'Record custom shortcut',
+    recHint:'Press a shortcut on your computer keyboard. You can also press and release modifier keys alone.',
+    recWait:'Waiting for shortcut…',
+    cancel:'Cancel',
+    keycapHeading:'Keycap',
+    keycapAria:'Keycap preview',
+    keycapNote:'Choosing a keycap only changes the preview.',
+    matchLed:'Match LED color to keycap',
+    ledColorHeading:'LED color',
+    changeColor:'Change color',
+    customLedAria:'Custom LED color',
+    presetLedAria:'Preset LED colors',
+    backlightHeading:'Backlight',
+    wholeKeyboard:'Whole keyboard',
+    backlightAria:'Backlight mode',
+    modeReactive:'Reactive',
+    modeStatic:'Static',
+    modeOff:'Off',
+    modeNotes:[
+      'LEDs are off. Your chosen colors remain saved in settings.',
+      'Keys stay off when idle and light up in their chosen color when pressed.',
+      'Keys stay lit continuously and flash white when pressed.'
+    ],
+    brightness:'Brightness',
+    saveBtn:'Save to keyboard memory',
+    resetBtn:'AI defaults',
+    bootBtn:'Firmware update (BOOT)',
+    consoleSummary:'WebSerial Console',
+    pingBtn:'Test connection (PING)',
+    clearBtn:'Clear',
+    emptyLog:'No traffic yet.',
+    hintEdit:'Select a key to change its settings.',
+    hintHome:'Connect AI Keyboard with a USB-C cable to begin.',
+    hintRelease:'Release the keys to apply changes.',
+    managersTitle:['Finder','File Explorer','File Manager'],
+    managersLead:['Open Finder.','Open File Explorer.','Open your file manager.'],
+    homeKeys:['Enter','Screenshot','Dictation'],
+    keyLabel:n=>'Key '+n,
+    keyAria:(n,cap,combo)=>`Key ${n}: ${cap}, ${combo}`,
+    space:'Space',
+    noShortcut:'No shortcut',
+    customPrefix:'Custom — ',
+    saveStateDemo:'Demo mode',
+    saveStateSaving:'Waiting for confirmation…',
+    saveStateDirty:'Unsaved changes',
+    saveStateSaved:'Saved to keyboard',
+    saveStateLoaded:'Loaded from keyboard',
+    saveNoteDemo:'Changes are preview-only. Connect your keyboard to read its real settings.',
+    saveNoteLive:'Changes take effect immediately. Save them to keep your settings after unplugging.',
+    caps:[
+      ['Studio microphone','Red'],
+      ['Enter','Green'],
+      ['Approve','Green'],
+      ['Terminal','Black'],
+      ['AI Spark','Terracotta'],
+      ['Screenshot','Blue'],
+      ['Copy / Paste','Graphite'],
+      ['Undo','Graphite']
+    ],
+    presets:[
+      'Enter','Full-screen screenshot','Dictation · Wispr Flow (Fn / Globe)',
+      'Dictation · Ctrl + Option (hold)','Area screenshot',
+      'Plan / Auto','T3 Dictation','Copy','Paste','Undo',
+      'Esc','Approve','F18'
+    ],
+    toastSet:combo=>'Set: '+combo,
+    toastUnsupported:'Unsupported key. Try another shortcut.',
+    toastSaved:'Saved. Settings will persist after unplugging. No background app needed.',
+    toastReset:'Default settings restored and saved.',
+    toastPong:'Keyboard responded.',
+    toastNoPortUser:'No port selected. If the list is empty, check the USB-C cable connection.',
+    toastNoPortDiag:'No port selected. If the list is empty, check the USB cable or open first-time setup.',
+    toastDemoReset:'Demo settings restored.',
+    errLost:'USB connection was lost. Check the cable and connect again.',
+    errGetTimeoutUser:'AI Keyboard was not detected on the selected port. Check the USB-C cable and select the right port.',
+    errGetTimeout:'Did not receive AI Keyboard settings. If this is a new board, install the firmware first. Otherwise check the port and try again.',
+    errCmdTimeout:'The keyboard did not confirm the operation. Reconnect to check its settings.',
+    errBooting:'BOOT mode is active. Skip steps 1 and 2, then copy the .uf2 file onto the RPI-RP2 drive.',
+    errPortOpen:'Cannot open the port. Close other apps or tabs using the keyboard, check USB permissions, and try again.',
+    dlgDisconnect:['Disconnect keyboard?','Unsaved changes will be lost when power is disconnected.','Disconnect'],
+    dlgReset:['Restore AI defaults?','This will immediately replace and save all shortcuts and LED settings in keyboard memory.','Restore & save'],
+    dlgBoot:['Enter BOOT mode?','The keyboard will restart as the RPI-RP2 drive. Unsaved changes will be lost.','Enter BOOT']
+  }
+};
+function detectLang(){
+  const param = new URLSearchParams(location.search).get('lang')?.toLowerCase();
+  if(param==='pl'||param==='en')return param;
+  try{const saved=localStorage.getItem(LANG_KEY);if(saved==='pl'||saved==='en')return saved;}catch{}
+  const list = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  const match = list.find(l => /^(pl|en)\b/i.test(l));
+  return match && /^pl\b/i.test(match) ? 'pl' : 'en';
+}
+let lang = detectLang();
+const tr = () => I18N[lang];
+const caps = [
+  ['mic','#ca3536','#eb2020'],
+  ['enter','#138356','#00c84b'],
+  ['approve','#218859','#33dc74'],
+  ['terminal','#1c1e23','#27292e'],
+  ['spark','#db612d','#ff5f12'],
+  ['camera','#2968c2','#2183ff'],
+  ['copy','#495160','#8895aa'],
+  ['undo','#414753','#bbc3d1']
+];
+const initialCaps = () => [1,5,0];
+const defaults = () => ({fw:'ai-keyboard-rp2040-v1',mode:1,bright:180,keys:[
+  {i:0,mod:0,hid:40,r:0,g:200,b:75}, {i:1,mod:10,hid:32,r:37,g:99,b:235}, {i:2,mod:0,hid:254,r:235,g:32,b:32}
+]});
+let cfg = defaults(), covers = initialCaps(), selected = 0, page = 'home';
+let busy = false, dirty = false, saved = false, saving = false, recording = null;
+let session = null, toastTimer, errorKey = '';
+const physical = new Set(), simulated = new Set(), pressTimers = [];
+const logLines = [];
+const codes = new Map(), legends = new Map();
+function mapKey(code,hid,legend=code){ codes.set(code,hid); legends.set(hid,legend); }
+for(let i=0;i<26;i++){
+  const letter = String.fromCharCode(i+65);
+  mapKey('Key'+letter,i+4,letter);
+}
+for(let i=0;i<10;i++) mapKey('Digit'+((i+1)%10),30+i,String((i+1)%10));
+for(let i=1;i<=24;i++) mapKey('F'+i,i<=12 ? 57+i : 91+i);
+['Enter','Escape','Backspace','Tab','Space','Minus','Equal','BracketLeft','BracketRight','Backslash',null,'Semicolon','Quote','Backquote','Comma','Period','Slash','CapsLock'].forEach((code,i)=>{
+  if(code) mapKey(code,40+i,['Enter','Esc','Backspace','Tab','Space','-','=','[',']','\\','',';',"'",'`',',','.','/','Caps Lock'][i]);
+});
+['PrintScreen','ScrollLock','Pause','Insert','Home','PageUp','Delete','End','PageDown','ArrowRight','ArrowLeft','ArrowDown','ArrowUp','NumLock','NumpadDivide','NumpadMultiply','NumpadSubtract','NumpadAdd','NumpadEnter','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9','Numpad0','NumpadDecimal','IntlBackslash','ContextMenu','Power','NumpadEqual'].forEach((code,i)=>mapKey(code,70+i,({ArrowRight:'→',ArrowLeft:'←',ArrowDown:'↓',ArrowUp:'↑'})[code] || code.replace('Numpad','Num ')));
+legends.set(254,'Fn / Globe');
+function shortcut({mod,hid}){
+  const names = ['Ctrl',os===0?'⇧ Shift':'Shift',os===0?'⌥ Option':'Alt',['⌘ Cmd','Win','Super'][os]];
+  const parts = names.filter((_,i)=>mod & (1<<i));
+  if(hid) parts.push(hid===44 ? tr().space : (legends.get(hid) || 'HID '+hid));
+  return parts.join(' + ') || tr().noShortcut;
+}
+function presets(){
+  const command = os===0 ? 8 : 1;
+  const specs = [
+    [0,40],[[10,32],[8,70],[0,70]][os],[0,254],
+    [5,0],[[10,33],[10,22],[2,70]][os],
+    [2,43],[command|2,7],[command,6],[command,25],[command,29],
+    [0,41],[command,40],[0,109]
+  ];
+  return specs.map(([mod,hid],i)=>({name:tr().presets[i],mod,hid}));
+}
+const same = (a,b) => a.mod===b.mod && a.hid===b.hid;
+const hex = k => '#'+[k.r,k.g,k.b].map(n=>n.toString(16).padStart(2,'0')).join('');
+const capHTML = c => `<span class="cap" style="--plastic:${c[1]}"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#${c[0]}"/></svg></span>`;
+function makeButton(parent,className,action){
+  const el=document.createElement('button'); el.className=className; el.onclick=action; $(parent).append(el); return el;
+}
+function flash(i){
+  clearTimeout(pressTimers[i]);simulated.add(i);light(i);
+  pressTimers[i]=setTimeout(()=>{simulated.delete(i);light(i)},230);
+}
+const slots = [0,1,2].map(i=>{
+  const choose=()=>{
+    flash(i);
+    if(page!=='home'){stopRecording();selected=i;render();}
+  };
+  const button=makeButton('plate','socket',choose);
+  const label=makeButton('labels','label',choose);
+  label.innerHTML='<strong></strong><kbd></kbd>';
+  button.onpointerdown=()=>flash(i);
+  return {button,label};
+});
+const miniButtons = [], swatchButtons = [];
+caps.forEach((c,i)=>{
+  const key=makeButton('caps','mini',()=>{covers[selected]=i;render()});
+  key.innerHTML=capHTML(c);
+  miniButtons.push(key);
+  const swatch=makeButton('swatches','swatch',()=>setColor(c[2]));
+  swatch.style.setProperty('--swatch',c[2]);
+  swatchButtons.push(swatch);
+});
+function applyLocale(){
+  const t=tr();
+  document.documentElement.lang=lang;
+  document.title=t.title;
+  all('[data-i18n]').forEach(el=>{el.textContent=t[el.dataset.i18n]});
+  all('[data-i18n-html]').forEach(el=>{el.innerHTML=t[el.dataset.i18nHtml]});
+  all('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t[el.dataset.i18nAria])});
+  caps.forEach((c,i)=>{
+    const [name,colorName]=t.caps[i];
+    miniButtons[i].title=`${name} · ${colorName}`;
+    miniButtons[i].setAttribute('aria-label',miniButtons[i].title);
+    swatchButtons[i].title=`${colorName} · ${c[2].toUpperCase()}`;
+    swatchButtons[i].setAttribute('aria-label',swatchButtons[i].title);
+  });
+  if(errorKey)$('error').textContent=t[errorKey];
+  if($('console').open)drawLog();
+}
+function light(i){
+  const down=physical.has(i)||simulated.has(i), button=slots[i].button;
+  button.classList.toggle('down',down);
+  button.style.setProperty('--led',cfg.mode===2 && down ? '#fff' : hex(cfg.keys[i]));
+  button.style.setProperty('--power',cfg.mode===0 ? 0 : Math.sqrt(cfg.bright/255)*(cfg.mode===1 && !down ? 0 : 1));
+}
+function drawDevice(){
+  const t=tr();
+  slots.forEach(({button,label},i)=>{
+    const cap=caps[covers[i]], capInfo=t.caps[covers[i]], combo=shortcut(cfg.keys[i]);
+    if(button.dataset.cover!==cap[0]){button.innerHTML=capHTML(cap);button.dataset.cover=cap[0];}
+    button.setAttribute('aria-label',t.keyAria(i+1,capInfo[0],combo));
+    label.firstChild.textContent=page==='home'?t.homeKeys[i]:t.keyLabel(i+1);
+    label.lastChild.textContent=combo.replaceAll(' + ','+');
+    for(const el of [label,button]){
+      if(page==='home')el.removeAttribute('aria-pressed');else pressed(el,selected===i);
+    }
+    light(i);
+  });
+}
+function render(){
+  const t=tr(), diag=isDiag(), live=page==='live', demo=page==='demo'&&diag, editing=live||demo;
+  applyLocale();
+  document.body.dataset.page=page;
+  document.body.classList.toggle('busy',busy);
+  $('viewSwitch').hidden=!diagEnabled;
+  all('#viewSwitch button').forEach(b=>pressed(b,(b.dataset.view==='diag')===diagView));
+  $('guard').hidden=supportsSerial;
+  $('guardText').textContent=diag?t.guardDiag:t.guardUser;
+  $('home').hidden=page!=='home';
+  $('homeTools').hidden=!diag;
+  $('install').hidden=page!=='install'||!diag;
+  $('stage').hidden=page==='install'&&diag;
+  $('unplugged').hidden=editing;
+  $('deck').hidden=!editing;
+  $('hintIcon').setAttribute('href',editing?'#pointer':'#usb');
+  $('configHead').hidden=$('config').hidden=!editing;
+  $('configStep').hidden=!diag;
+  $('exit').textContent=live?t.disconnect:t.closeDemo;$('join').hidden=live;
+  $('boot').hidden=!diag;
+  $('console').hidden=!diag||(!editing&&!logLines.length);
+  $('status').textContent=busy?t.statusBusy:live?t.statusLive:demo?t.statusDemo:t.statusIdle;
+  $('hint').textContent=editing?t.hintEdit:t.hintHome;
+  all('.os button').forEach((b,i)=>pressed(b,i===os));
+  all('.lang button').forEach(b=>pressed(b,b.dataset.lang===lang));
+  $('managerTitle').textContent=t.managersTitle[os];
+  $('manager').textContent=t.managersLead[os];
+  all('.connect').forEach(b=>b.disabled=busy||!supportsSerial);
+  all('.demo,.home,#first').forEach(b=>b.disabled=busy||saving);
+  if(editing)drawDevice();
+  $('ping').disabled=!live||saving;
+  if(!editing)return;
+  const k=cfg.keys[selected], color=hex(k), capInfo=t.caps[covers[selected]];
+  all('.keyNumber').forEach(n=>n.textContent=t.keyLabel(selected+1));
+  const options=presets();
+  const found=options.findIndex(o=>same(o,k));
+  $('preset').replaceChildren(...options.map((o,i)=>new Option(o.name===shortcut(o)||!o.name?shortcut(o):`${o.name} — ${shortcut(o)}`,i)));
+  if(found===-1)$('preset').add(new Option(t.customPrefix+shortcut(k),-1));
+  $('preset').value=String(found);
+  all('.mini').forEach((el,i)=>pressed(el,covers[selected]===i));
+  $('capName').textContent=capInfo[0]+' · '+capInfo[1];
+  $('color').value=color;$('sample').style.background=color;$('hex').textContent=color.toUpperCase();
+  all('.swatch').forEach((el,i)=>pressed(el,color===caps[i][2]));
+  all('[data-mode]').forEach(b=>pressed(b,+b.dataset.mode===cfg.mode));
+  $('modeNote').textContent=t.modeNotes[cfg.mode];
+  $('brightness').value=cfg.bright;$('level').textContent=Math.round(100*cfg.bright/255)+'%';
+  $('saveState').textContent=demo?t.saveStateDemo:saving?t.saveStateSaving:dirty?t.saveStateDirty:saved?t.saveStateSaved:t.saveStateLoaded;
+  $('saveNote').textContent=demo?t.saveNoteDemo:t.saveNoteLive;
+  $('save').disabled=$('boot').disabled=!live||saving;
+  all('#config .editor button,#config input,#preset,#reset').forEach(el=>el.disabled=saving||busy);
+}
+function show(next,errKey=''){
+  stopRecording();page=next;selected=0;physical.clear();simulated.clear();dirty=saved=saving=false;errorKey=errKey;
+  $('dialog').close();$('toast').hidden=true;$('error').hidden=!errKey;$('error').textContent=errKey?tr()[errKey]:'';
+  if(page!=='live'){cfg=defaults();covers=initialCaps();}
+  render();
+  const root=$(page==='demo'||page==='live'?'configHead':page);
+  root.classList.remove('reveal');void root.offsetWidth;root.classList.add('reveal');
+  root.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);
+}
+function toast(message){
+  clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,4400);
+}
+function ask(title,body,ok,action){
+  stopRecording();const dialog=$('dialog');dialog.returnValue='';
+  $('dialogTitle').textContent=title;$('dialogBody').textContent=body;$('confirm').textContent=ok;
+  dialog.onclose=()=>{if(dialog.returnValue==='ok')action()};dialog.showModal();
+}
+all('.os button').forEach((b,i)=>b.onclick=()=>{stopRecording();os=i;render()});
+all('.lang button').forEach(b=>b.onclick=()=>{
+  stopRecording();lang=b.dataset.lang;
+  try{localStorage.setItem(LANG_KEY,lang);}catch{}
+  render();
+});
+all('#viewSwitch button').forEach(b=>b.onclick=()=>{
+  if(!diagEnabled)return;
+  stopRecording();diagView=b.dataset.view==='diag';
+  try{localStorage.setItem(VIEW_MODE_KEY,diagView?'diag':'user');}catch{}
+  if(!diagView&&(page==='demo'||page==='install'))show('home');else render();
+});
+all('.demo').forEach(b=>b.onclick=()=>{if(isDiag())show('demo')});
+$('first').onclick=()=>{if(isDiag())show('install')};
+all('.home').forEach(b=>b.onclick=()=>{
+  if(page!=='live')return show('home');
+  const exit=()=>disconnect(session,'home');
+  if(dirty)ask(...tr().dlgDisconnect,exit);else exit();
+});
+function updateKey(values){
+  if(saving||busy)return;
+  const k=Object.assign(cfg.keys[selected],values);
+  change(`KEY ${k.i} ${k.mod} ${k.hid} ${k.r} ${k.g} ${k.b}`);
+}
+function setColor(value){
+  const [r,g,b]=value.slice(1).match(/../g).map(s=>parseInt(s,16));updateKey({r,g,b});
+}
+function change(line){
+  stopRecording();dirty=true;saved=false;
+  if(page==='live')send(line,'CFG');
+  render();
+}
+$('preset').onchange=e=>{
+  const preset=presets()[+e.target.value];if(preset)updateKey({mod:preset.mod,hid:preset.hid});
+};
+$('color').oninput=e=>setColor(e.target.value);
+$('match').onclick=()=>setColor(caps[covers[selected]][2]);
+all('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=+b.dataset.mode;change(`MODE ${cfg.mode} ${cfg.bright}`)});
+$('brightness').oninput=e=>{cfg.bright=+e.target.value;change(`MODE ${cfg.mode} ${cfg.bright}`)};
+function stopRecording(){
+  recording=null;$('record').hidden=false;$('recorder').hidden=true;
+}
+$('cancelRecord').onclick=stopRecording;
+$('record').onclick=()=>{
+  recording={mod:0,hid:0};$('record').hidden=true;$('recorder').hidden=false;$('chord').textContent=tr().recWait;$('cancelRecord').focus({preventScroll:true});
+};
+function finishRecording(){
+  const chord=recording;stopRecording();updateKey(chord);toast(tr().toastSet(shortcut(chord)));
+}
+function capture(e){
+  if(!recording)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat)return;
+  const bit=({Control:1,Shift:2,Alt:4,Meta:8,OS:8})[e.code.replace(/(Left|Right)$/,'')];
+  if(e.type==='keyup'){
+    if(bit && (recording.mod & bit))finishRecording();
+    return;
+  }
+  recording.mod |= (e.ctrlKey?1:0)|(e.shiftKey?2:0)|(e.altKey?4:0)|(e.metaKey?8:0)|(bit||0);
+  if(bit){$('chord').textContent=shortcut(recording);return;}
+  if(!codes.has(e.code)||e.isComposing){stopRecording();toast(tr().toastUnsupported);return;}
+  recording.hid=codes.get(e.code);finishRecording();
+}
+window.addEventListener('keydown',capture,true);window.addEventListener('keyup',capture,true);
+window.addEventListener('blur',stopRecording);
+document.addEventListener('pointerdown',e=>{if(recording&&!$('recorder').contains(e.target))stopRecording()},true);
+function log(direction,text){
+  logLines.push(`${new Date().toLocaleTimeString(tr().locale)}  ${direction}  ${text.slice(0,520)}`);
+  if(logLines.length>120)logLines.shift();
+  if($('console').open)drawLog();
+}
+function drawLog(){const box=$('log');box.textContent=logLines.join('\n')||tr().emptyLog;box.scrollTop=box.scrollHeight;}
+$('console').ontoggle=drawLog;$('clear').onclick=()=>{logLines.length=0;drawLog()};
+function parseConfig(text){
+  let data;try{data=JSON.parse(text)}catch{return null}
+  const valid=(n,max=255)=>Number.isInteger(n)&&n>=0&&n<=max;
+  if(data?.fw!==defaults().fw||!valid(data.mode,2)||!valid(data.bright)||!Array.isArray(data.keys)||data.keys.length!==3)return null;
+  if(!data.keys.every((k,i)=>k?.i===i&&valid(k.mod,15)&&['hid','r','g','b'].every(name=>valid(k[name]))))return null;
+  return data;
+}
+async function disconnect(s,next,errKey=''){
+  if(!s||session!==s)return;
+  session=null;clearTimeout(s.timer);busy=true;show(next,errKey);
+  try{await s.reader?.cancel()}catch{}
+  try{await s.writer?.abort()}catch{}
+  try{s.writer?.releaseLock()}catch{}
+  try{await s.port.close()}catch{}
+  if(!session){busy=false;render();}
+}
+function lost(s){
+  if(s!==session)return;
+  disconnect(s,'home','errLost');
+}
+async function readPort(s){
+  let buffer='';const decoder=new TextDecoder();
+  try{
+    while(session===s){
+      const {value,done}=await s.reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split('\n');buffer=lines.pop();
+      if(buffer.length>2048)buffer='';
+      for(const line of lines)if(session===s&&line.trim())receive(s,line.trim());
+    }
+  }catch{}finally{s.reader.releaseLock();lost(s);}
+}
+function send(line,reply){
+  const s=session;if(!s)return;
+  const id=line.startsWith('KEY ')?line.slice(0,5):line.split(' ')[0];
+  const entry={line,reply,id};
+  if((id==='MODE'||id.startsWith('KEY '))&&s.queue.at(-1)?.id===id)s.queue[s.queue.length-1]=entry;
+  else s.queue.push(entry);
+  pump(s);
+}
+function pump(s){
+  if(s!==session||s.pending||!s.queue.length)return;
+  if(physical.size && /^(KEY |RESET|BOOT)/.test(s.queue[0].line)){
+    $('hint').textContent=tr().hintRelease;
+    return;
+  }
+  const entry=s.pending=s.queue.shift();
+  log('TX',entry.line);
+  s.timer=setTimeout(()=>{
+    if(s!==session||s.pending!==entry)return;
+    if(entry.line==='GET'){
+      if(isDiag())disconnect(s,'install','errGetTimeout');
+      else disconnect(s,'home','errGetTimeoutUser');
+    }else disconnect(s,'home','errCmdTimeout');
+  },entry.line==='GET'?1200:2800);
+  s.writer.write(new TextEncoder().encode(entry.line+'\n')).catch(()=>lost(s));
+}
+function receive(s,line){
+  log('RX',line);
+  const event=/^EVT ([012]) ([01])$/.exec(line);
+  if(event){
+    const i=+event[1];if(event[2]==='1')physical.add(i);else physical.delete(i);light(i);
+    if(!physical.size){$('hint').textContent=tr().hintEdit;pump(s);}
+    return;
+  }
+  const command=s.pending;
+  if(!command)return;
+  const state=line.startsWith('CFG ')?parseConfig(line.slice(4)):null;
+  if(command.reply==='CFG'?!state:line!==command.reply)return;
+  clearTimeout(s.timer);s.pending=null;
+  if(command.line==='GET'){
+    cfg=state;busy=false;covers=initialCaps();show('live');
+  }else if(line==='SAVED'){
+    saving=dirty=false;saved=true;render();toast(tr().toastSaved);
+  }else if(line==='BOOTING'){
+    disconnect(s,'install','errBooting');return;
+  }else if(command.line==='RESET'){
+    cfg=state;covers=initialCaps();saving=dirty=false;saved=true;render();toast(tr().toastReset);
+  }else if(line==='PONG')toast(tr().toastPong);
+  else if(state&&!s.queue.length){cfg=state;render();}
+  pump(s);
+}
+async function connect(){
+  if(busy||session||!supportsSerial)return;
+  stopRecording();busy=true;errorKey='';$('error').hidden=true;render();
+  let port;
+  try{
+    port=await navigator.serial.requestPort({filters:[{usbVendorId:0x2e8a}]});
+    await port.open({baudRate:115200});
+    const s=session={port,queue:[],pending:null};
+    s.writer=port.writable.getWriter();s.reader=port.readable.getReader();
+    readPort(s);send('GET','CFG');
+  }catch(err){
+    if(session){lost(session);return;}
+    busy=false;render();
+    if(err.name==='NotFoundError'){
+      toast(isDiag()?tr().toastNoPortDiag:tr().toastNoPortUser);
+    }else{
+      errorKey='errPortOpen';
+      $('error').textContent=tr().errPortOpen;
+      $('error').hidden=false;window.scrollTo(0,0);
+    }
+  }
+}
+all('.connect').forEach(b=>b.onclick=connect);
+if(supportsSerial)navigator.serial.addEventListener?.('disconnect',e=>{if(session&&e.target===session.port)lost(session)});
+$('ping').onclick=()=>send('PING','PONG');
+$('save').onclick=()=>{saving=true;render();send('SAVE','SAVED')};
+$('reset').onclick=()=>{
+  if(page==='demo'){cfg=defaults();covers=initialCaps();render();toast(tr().toastDemoReset);return;}
+  ask(...tr().dlgReset,()=>{saving=true;render();send('RESET','CFG')});
+};
+$('boot').onclick=()=>ask(...tr().dlgBoot,()=>{saving=true;render();send('BOOT','BOOTING')});
+render();
+</script>
+</body>
+</html>
